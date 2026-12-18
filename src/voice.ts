@@ -10,9 +10,8 @@
  * the poll picks up anything that did not finish.
  */
 
-import { CAPTURE_LOG, log, processCapture, type PlanContext } from './capture'
+import { log, processCapture, type PlanContext } from './capture'
 import { sendPlain } from './notify'
-import { store } from './store'
 import { isHandled, markHandled, recordFailure } from './state'
 import { speechToText } from './transcribe'
 import type { VoiceNote } from './voice-note'
@@ -51,18 +50,6 @@ async function download(env: Env, fileId: string): Promise<ArrayBuffer> {
   return res.arrayBuffer()
 }
 
-/** What happened, in a line: the planner's own question already covers an Unrouted note. */
-async function tellOutcome(env: Env, note: VoiceNote): Promise<void> {
-  const [row] = await store(env).list(CAPTURE_LOG, { where: [{ field: 'Recording ID', equals: note.id }], limit: 1 })
-  if (!row) return
-  const status = String(row.fields.Status ?? '')
-  const heard = String(row.fields['Raw Transcript'] ?? '')
-  const quote = heard.length > 120 ? `${heard.slice(0, 120)}…` : heard
-  if (status === 'Written') await sendPlain(env, `✅ Filed in ${row.fields['Target Table']}: “${quote}”`)
-  else if (status === 'Ignored') await sendPlain(env, `Nothing to file in that one. I heard: “${quote}”`)
-  else if (status !== 'Unrouted') await sendPlain(env, `⚠️ That one is in Capture Log as ${status}. I heard: “${quote}”`)
-}
-
 /** Transcribe a note and file it. Never throws: a failure is retried by the poll, up to MAX_ATTEMPTS. */
 export async function fileVoiceNote(env: Env, note: VoiceNote, workerUrl: string, context?: PlanContext): Promise<void> {
   if (await isHandled(env, note.id)) return dequeue(env, note.id)
@@ -87,10 +74,8 @@ export async function fileVoiceNote(env: Env, note: VoiceNote, workerUrl: string
   // A caption is part of what was said: "journal", typed under a voice note, routes it.
   const text = [note.caption, transcript].filter(Boolean).join('\n\n')
   await processCapture(env, { recordingId: note.id, recordedAt: note.at, transcript: text }, workerUrl, context)
-  if (await isHandled(env, note.id)) {
-    await dequeue(env, note.id)
-    await tellOutcome(env, note).catch((err) => log('voice.outcome_failed', { message: String(err) }))
-  }
+  // processCapture has said where it went.
+  if (await isHandled(env, note.id)) await dequeue(env, note.id)
 }
 
 /** Notes the immediate attempt did not finish, oldest first. One KV read when there are none. */

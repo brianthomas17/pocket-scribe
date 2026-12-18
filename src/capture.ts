@@ -339,6 +339,25 @@ async function runPlan(
 /** Attempts before a failing recording is set aside rather than retried. */
 const MAX_ATTEMPTS = 3
 
+/**
+ * One line on Telegram saying where a recording went, so a quiet bot always
+ * means nothing arrived rather than "probably filed". An Unrouted one is left
+ * out: the planner's question has already said so.
+ */
+async function tellOutcome(env: Env, capture: Capture): Promise<void> {
+  const [row] = await store(env).list(CAPTURE_LOG, { where: [{ field: 'Recording ID', equals: capture.recordingId }], limit: 1 })
+  if (!row) return
+  const status = String(row.fields.Status ?? '')
+  if (status === 'Unrouted') return
+  const heard = capture.transcript.replace(/\s+/g, ' ').trim()
+  const quote = `“${heard.length > 120 ? `${heard.slice(0, 120)}…` : heard}”`
+  const when = whenLocal(capture.recordedAt, env.TIMEZONE || 'UTC')
+  const { sendPlain } = await import('./notify')
+  if (status === 'Written') await sendPlain(env, `✅ Filed in ${row.fields['Target Table']} (${when}): ${quote}`)
+  else if (status === 'Ignored') await sendPlain(env, `Nothing to file in your recording from ${when}. It started: ${quote}`)
+  else await sendPlain(env, `⚠️ Your recording from ${when} is in Capture Log as ${status}. It started: ${quote}`)
+}
+
 export async function processCapture(
   env: Env,
   capture: Capture,
@@ -361,6 +380,7 @@ export async function processCapture(
   try {
     await runPlan(env, capture, null, undefined, workerUrl, context ?? (await buildContext(env)))
     await markHandled(env, capture.recordingId)
+    await tellOutcome(env, capture).catch((err) => log('outcome.failed', { recordingId: capture.recordingId, message: String(err) }))
   } catch (err) {
     log('process.error', {
       recordingId: capture.recordingId,

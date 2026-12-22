@@ -359,6 +359,20 @@ and updates bring a newer one. To use a different one, set `PLANNER_MODEL` in
 `.env` (e.g. `PLANNER_MODEL=claude-sonnet-5-5`), then `npm run deploy` and
 `npm run deploy:app`. Blank goes back to the default.
 
+How the models compared on 81 real recordings (December 2026, about 10,000
+tokens sent per recording):
+
+| Model | Filed right | Asked instead of filing | Per recording | At ~20 a month |
+|---|---|---|---|---|
+| `claude-opus-5-5` (default) | 81 | 0 | ~6¢ | ~$1.20 |
+| `claude-sonnet-5-5` | 71 | 10 | ~3¢ | ~$0.55 |
+| `claude-haiku-5-5` | 65 | 16 | ~0.15¢ | ~$0.03 |
+
+None filed anything into the wrong tracker. The cheaper models fail by being
+unsure: they ask you on Telegram about recordings that were plainly meant for
+a tracker, most often a journal entry that doesn't start with "journal".
+Cheaper means more questions to answer, not lost entries.
+
 ---
 
 ## Troubleshooting

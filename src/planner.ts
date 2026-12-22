@@ -219,6 +219,22 @@ function describeCorrections(corrections: Correction[]): string {
  */
 export const DEFAULT_PLANNER_MODEL = 'claude-opus-5-5'
 
+/** The calendar day an instant falls on in a time zone, as YYYY-MM-DD. */
+export function localDay(iso: string, tz: string): string {
+  const parts = new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date(iso))
+  const get = (type: string) => parts.find((p) => p.type === type)?.value ?? ''
+  return `${get('year')}-${get('month')}-${get('day')}`
+}
+
+/**
+ * When it was recorded, as the person lived it. A bare UTC time made every
+ * evening recording look like the next day's: 10pm in California is 6am UTC.
+ */
+export function recordedAtLine(iso: string, tz: string): string {
+  const time = new Intl.DateTimeFormat('en-US', { timeZone: tz, weekday: 'long', month: 'long', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' }).format(new Date(iso))
+  return `${time}, their local time (${tz}). That is the day ${localDay(iso, tz)}, which is what "today" means in it — except just after midnight, when "today" is usually the day before.`
+}
+
 export function buildSystemPrompt(
   schema: Schema,
   live: LiveTable[],
@@ -304,7 +320,7 @@ export async function plan(
     messages: [
       {
         role: 'user',
-        content: `Recorded at: ${args.recordedAt}
+        content: `Recorded: ${recordedAtLine(args.recordedAt, env.TIMEZONE || 'UTC')}
 ${
   args.forceTable
     ? `\nThe person has already told you this belongs in "${args.forceTable}". Do not reconsider the routing or emit ignore — put it there and shape the fields to fit that table.\n`

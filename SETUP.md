@@ -11,9 +11,9 @@ a journal.
 
 | You'll end up with | |
 |---|---|
-| A capture Worker | polls Pocket every 2 minutes and files each recording with Claude |
+| A capture Worker | files each recording with Claude: voice messages you send the bot, and (if you have one) a Pocket recorder's, polled every 2 minutes |
 | An app | read, type and fix entries; to-dos; a review queue. Behind a login only you pass |
-| A Telegram bot | asks when unsure, sends the morning to-do digest and reminders |
+| A Telegram bot | takes your voice messages, asks when unsure, sends the morning to-do digest and reminders |
 | A D1 database | every record, in your Cloudflare account |
 
 All of it fits in Cloudflare's free plan. The only running cost is pay-as-you-go
@@ -25,10 +25,10 @@ Anthropic API usage, one call per recording.
 
 | Need | Check |
 |---|---|
-| Node 22 or newer (Cloudflare's tools require it) | `node -v` |
+| Node 22 or newer (Cloudflare's tools require it). If it's missing or older, install the LTS version from nodejs.org | `node -v` |
 | git, so updates can reach you | `git --version` |
 | A Cloudflare account (free) | you can sign in at dash.cloudflare.com |
-| A Pocket recorder, and its API key | Pocket app → Settings → API key (`pk_…`) |
+| *Optional:* a Pocket recorder, and its API key. Without one, you record by sending the Telegram bot voice messages | Pocket app → Settings → API key (`pk_…`) |
 | An Anthropic API key, with billing set up | console.anthropic.com → API keys; Billing shows a credit balance |
 | Telegram on your phone | — |
 
@@ -106,7 +106,7 @@ Fill in these existing lines:
 |---|---|
 | `OWNER_EMAIL` | The email you sign in to Cloudflare with. It's who the app lets in. |
 | `TIMEZONE` | Yours, for the morning digest, e.g. `America/Los_Angeles`. Blank uses this computer's. |
-| `POCKET_API_KEY` | `pk_…` from the Pocket app |
+| `POCKET_API_KEY` | `pk_…` from the Pocket app. No Pocket? Leave it blank |
 | `ANTHROPIC_API_KEY` | `sk-ant-…` |
 
 The Telegram lines get filled in Step 7, and `WORKER_URL` in Step 5.
@@ -226,20 +226,22 @@ npm run secrets
 `.env` never leaves your computer on its own (`wrangler deploy` doesn't upload
 it), so this copies the keys each Worker needs onto it.
 
-**Check:** it reports `7/7 pushed` (`8/8` if you set the optional webhook
-secret) with no `✗` or `!` lines, and
+**Check:** it ends with `N/N pushed` (both numbers the same) with no `✗` or
+`!` lines, and
 within two minutes `npm run tail` shows a poll (`*/2 * * * *`, outcome `ok`). An
 idle poll logs nothing else; that is the healthy case.
 
-**Then try it:** record "Journal entry. Testing my new setup" on the Pocket.
-Once Pocket has synced it, it appears on the app's **Today** within a couple of
-minutes.
+**Then try it:** in the bot's chat, hold the microphone button and say
+"Journal entry. Testing my new setup". Within a minute the bot replies
+`✅ Filed in Journal`, and the entry is on the app's **Today**. With a Pocket,
+record the same on it too: once Pocket has synced, it is filed within a couple
+of minutes and the bot says so.
 
 ---
 
 ## Optional — the Pocket webhook
 
-Polling is the primary path; nothing depends on the webhook, but it makes
+Only if you have a Pocket. Polling is the primary path; nothing depends on the webhook, but it makes
 captures near-instant when it works. In the Pocket app's webhook settings, paste
 your `WORKER_URL`. Pocket shows the signing secret once: put it in `.env` as
 `POCKET_WEBHOOK_SECRET` and run `npm run secrets` again. Until the secret is

@@ -113,7 +113,9 @@ async function verifySignature(
 export async function poll(env: Env, workerUrl: string): Promise<void> {
   // "Is there anything new?" is answered from Pocket's list and the handled
   // set in KV, so an idle poll is two cheap reads and nothing else.
-  const recordings = await listRecordings(env, POLL_LIMIT)
+  // Pocket is optional: without its key, voice messages to the bot are the only
+  // input, and the rest of the poll (their retries, Redo) still has to run.
+  const recordings = env.POCKET_API_KEY ? await listRecordings(env, POLL_LIMIT) : []
   // Finished at Pocket, or left unfinished long enough to transcribe here.
   const now = Date.now()
   const ready = recordings.filter((r) => r.state === 'completed' || shouldTranscribeHere(r, now))

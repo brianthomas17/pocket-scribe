@@ -10,6 +10,15 @@ works.
 
 Follow **SETUP.md** from the top, one step at a time.
 
+- **Ask first whether they have a Pocket recorder.** It's optional. Without
+  one, they record by sending voice messages to their Telegram bot: leave
+  `POCKET_API_KEY` and `POCKET_WEBHOOK_SECRET` blank, skip the Pocket webhook
+  section, and do Step 8's test with a voice message.
+- **Assume they aren't technical** unless they say otherwise. Run the commands
+  yourself and explain each result in a sentence. If Node or git is missing,
+  walk them through installing it (nodejs.org's LTS installer; on a Mac,
+  `xcode-select --install` gives git) before Step 1.
+
 - **Stop at every Check.** Run it, show the person the result, and only go on
   when it passes. Later steps assume earlier ones worked, so building on a
   failed step makes things worse.

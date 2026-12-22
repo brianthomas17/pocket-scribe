@@ -25,7 +25,7 @@ touch your trackers.
 | **Capture** | Voice messages to the bot, and a Pocket (if you have one) polled every 2 minutes; Claude files each recording into the right tracker, merging into today's journal or an existing trip instead of duplicating |
 | **The app** | Today (with "on this day" from earlier years), every tracker with search, an editor with full history, typed entries, a review queue. Behind a Cloudflare Access login |
 | **To-dos** | Deadlines, a task screen, and a 9am Telegram digest of what's overdue, due today and due tomorrow, with a ✓ button on each |
-| **Telegram** | Asks where an unclear recording belongs (answer with a button or in words); sends the digest and reminders. Send it a voice message or an audio file and it is filed like a Pocket recording |
+| **Telegram** | Asks where an unclear recording belongs (answer with a button or in words); sends the digest and reminders. Send it a voice message, an audio file or a typed note and it is filed like a Pocket recording |
 | **Reminders** | A month before each recurring event, every past year's learnings for it; the journal entry from a year ago today |
 | **Learning** | Every correction (a Telegram answer, an edit in the app, a Redo) becomes an example the planner reads next time |
 
@@ -119,8 +119,12 @@ hour are left to Pocket, and you're told once, on Telegram, to tap Summarize.
 With no Pocket, or when it's the wrong microphone (walking in wind, or a better
 mic plugged into your phone), hold the mic button in the bot's chat and talk, or
 send it an audio file up to 20 MB. A caption counts as part of what you said,
-so "journal" typed under a voice note routes it. The bot replies with where it
-went. Short audio is transcribed with Deepgram Nova-3, long audio with Whisper,
+so "journal" typed under a voice note routes it. Or just type: "todo: call mom
+Friday" sent to the bot is filed the same way. The bot replies with where it
+went.
+
+A typed message counts as an answer instead when it uses Telegram's Reply on
+one of the bot's questions, or comes within an hour of the bot asking. Short audio is transcribed with Deepgram Nova-3, long audio with Whisper,
 both on Workers AI.
 
 ## Known external failure

@@ -47,7 +47,7 @@ writeFileSync(
     `export { addMonths, yearsBefore, dueEvents, eventMessages, onThisDay, onThisDayMessage, chunk } from ${JSON.stringify(join(ROOT, 'src/reminders.ts'))}\n` +
     `export { eventNameFrom, knownEvents, decide, interpretReply, fieldsFor, checkNewAdventure, handleEventReply, handleEventTap } from ${JSON.stringify(join(ROOT, 'src/events.ts'))}\n` +
     `export { pocketHealth, shouldTranscribeHere } from ${JSON.stringify(join(ROOT, 'src/pocket-health.ts'))}\n` +
-    `export { voiceNoteFrom } from ${JSON.stringify(join(ROOT, 'src/voice-note.ts'))}\n` +
+    `export { voiceNoteFrom, typedNoteFrom } from ${JSON.stringify(join(ROOT, 'src/voice-note.ts'))}\n` +
     `export { expiredDaily, nightlyBackup, exportAll } from ${JSON.stringify(join(ROOT, 'src/backup.ts'))}\n`
 )
 // The Worker imports schema.json at build time. The tests swap in a fixed one,
@@ -60,7 +60,7 @@ const fixedSchema = {
   },
 }
 await build({ entryPoints: [entry], bundle: true, format: 'esm', platform: 'neutral', outfile: join(work, 'store.mjs'), logLevel: 'error', plugins: [fixedSchema], loader: { '.png': 'binary' } })
-const { d1Store, newId, readField, esc, html, bucketOf, arrange, digest, localNow, addMonths, yearsBefore, dueEvents, eventMessages, onThisDay, onThisDayMessage, chunk, eventNameFrom, knownEvents, decide, interpretReply, fieldsFor, checkNewAdventure, handleEventReply, handleEventTap, pocketHealth, shouldTranscribeHere, voiceNoteFrom, expiredDaily, nightlyBackup, exportAll } = await import(pathToFileURL(join(work, 'store.mjs')).href)
+const { d1Store, newId, readField, esc, html, bucketOf, arrange, digest, localNow, addMonths, yearsBefore, dueEvents, eventMessages, onThisDay, onThisDayMessage, chunk, eventNameFrom, knownEvents, decide, interpretReply, fieldsFor, checkNewAdventure, handleEventReply, handleEventTap, pocketHealth, shouldTranscribeHere, voiceNoteFrom, typedNoteFrom, expiredDaily, nightlyBackup, exportAll } = await import(pathToFileURL(join(work, 'store.mjs')).href)
 
 // ---- a local D1 ----
 const config = join(work, 'wrangler.json')
@@ -275,6 +275,11 @@ console.log('\nvoice notes')
   await check('a photo or a PDF is not', () =>
     eq([voiceNoteFrom({ ...base }), voiceNoteFrom({ ...base, document: { file_id: 'f', mime_type: 'application/pdf' } })], [null, null], 'notes')
   )
+  await check('a typed message is a note with its text; commands and blanks are not', () => {
+    const n = typedNoteFrom({ ...base, text: '  todo: call mom friday ' })
+    eq([n.id.startsWith('tg-'), n.text, n.fileId], [true, 'todo: call mom friday', ''], 'note')
+    eq([typedNoteFrom({ ...base, text: '/start' }), typedNoteFrom({ ...base, text: '   ' })], [null, null], 'skipped')
+  })
 }
 
 console.log('\npocket health')

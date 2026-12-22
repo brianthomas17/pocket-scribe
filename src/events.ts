@@ -20,6 +20,7 @@ import type { Schema } from './planner'
 import type { EventReminderConfig } from './reminders'
 import { store, type StoreRecord } from './store'
 import { acknowledgeButton, sendPlain, sendWithButtons } from './notify'
+import { ANSWER_WINDOW_SECONDS } from './state'
 
 export const EVENT_CALLBACK = 'evt:'
 
@@ -159,7 +160,7 @@ export async function checkNewAdventure(env: Env, schema: Schema, recordId: stri
     if (messageId === null) return
     const q: Question = { recordId, adventure: name, options: d.options }
     await env.STATE.put(`evq:${messageId}`, JSON.stringify(q), { expirationTtl: 30 * 24 * 60 * 60 })
-    await env.STATE.put('ask:last', JSON.stringify({ kind: 'event', messageId }), { expirationTtl: 7 * 24 * 60 * 60 })
+    await env.STATE.put('ask:last', JSON.stringify({ kind: 'event', messageId }), { expirationTtl: ANSWER_WINDOW_SECONDS })
     log('event.asked', { recordId, options: d.options.length })
   } catch (err) {
     log('event.check_failed', { recordId, message: err instanceof Error ? err.message : String(err) })

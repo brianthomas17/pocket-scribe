@@ -26,7 +26,9 @@
   // secret — the AUD tag is in every token Access issues — so they live here.
   "vars": {
     "ACCESS_TEAM_DOMAIN": "",
-    "ACCESS_AUD": ""
+    "ACCESS_AUD": "",
+    // Filled from .env by `npm run config`; blank uses the default in src/planner.ts.
+    "PLANNER_MODEL": ""
   },
 
   // The home-screen icons are bundled into the Worker as binary data.

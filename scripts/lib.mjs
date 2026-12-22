@@ -181,6 +181,7 @@ const CONFIG_KEYS = {
   APP_URL: /("APP_URL":\s*")[^"]*(")/,
   ACCESS_TEAM_DOMAIN: /("ACCESS_TEAM_DOMAIN":\s*")[^"]*(")/,
   ACCESS_AUD: /("ACCESS_AUD":\s*")[^"]*(")/,
+  PLANNER_MODEL: /("PLANNER_MODEL":\s*")[^"]*(")/,
 }
 
 export function patchConfig(text, values) {
@@ -211,8 +212,8 @@ export function patchConfig(text, values) {
  * your ids can never end up in the shared repo.
  */
 export const CONFIGS = [
-  { template: 'wrangler.template.jsonc', out: 'wrangler.jsonc', keys: ['account_id', 'kv_state', 'd1_id', 'TIMEZONE', 'APP_URL'] },
-  { template: 'wrangler.app.template.jsonc', out: 'wrangler.app.jsonc', keys: ['account_id', 'd1_id', 'ACCESS_TEAM_DOMAIN', 'ACCESS_AUD'] },
+  { template: 'wrangler.template.jsonc', out: 'wrangler.jsonc', keys: ['account_id', 'kv_state', 'd1_id', 'TIMEZONE', 'APP_URL', 'PLANNER_MODEL'] },
+  { template: 'wrangler.app.template.jsonc', out: 'wrangler.app.jsonc', keys: ['account_id', 'd1_id', 'ACCESS_TEAM_DOMAIN', 'ACCESS_AUD', 'PLANNER_MODEL'] },
 ]
 
 /** Without these a deploy would land nowhere useful; the rest may be blank for now. */
@@ -227,6 +228,8 @@ export function configValues(env = process.env) {
     APP_URL: env.APP_URL ?? '',
     ACCESS_TEAM_DOMAIN: env.ACCESS_TEAM_DOMAIN ?? '',
     ACCESS_AUD: env.ACCESS_AUD ?? '',
+    // Blank uses DEFAULT_PLANNER_MODEL in src/planner.ts.
+    PLANNER_MODEL: env.PLANNER_MODEL ?? '',
   }
 }
 

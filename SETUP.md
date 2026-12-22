@@ -13,7 +13,7 @@ a journal.
 |---|---|
 | A capture Worker | files each recording with Claude: voice messages you send the bot, and (if you have one) a Pocket recorder's, polled every 2 minutes |
 | An app | read, type and fix entries; to-dos; a review queue. Behind a login only you pass |
-| A Telegram bot | takes your voice messages, asks when unsure, sends the morning to-do digest and reminders |
+| A Telegram bot | takes your voice messages and typed notes, asks when unsure, sends the morning to-do digest and reminders |
 | A D1 database | every record, in your Cloudflare account |
 
 All of it fits in Cloudflare's free plan. The only running cost is pay-as-you-go
@@ -353,6 +353,11 @@ npm test            # after editing schema.json
 npm run deploy      # after editing schema.json or the code (capture Worker)
 npm run deploy:app  # …and the app
 ```
+
+The model that files recordings is `DEFAULT_PLANNER_MODEL` in `src/planner.ts`,
+and updates bring a newer one. To use a different one, set `PLANNER_MODEL` in
+`.env` (e.g. `PLANNER_MODEL=claude-sonnet-5-5`), then `npm run deploy` and
+`npm run deploy:app`. Blank goes back to the default.
 
 ---
 

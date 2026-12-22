@@ -97,12 +97,20 @@ export async function questionFor(env: Env, messageId: number): Promise<string |
   return env.STATE.get(`msg:${messageId}`)
 }
 
+/**
+ * How long a plain message (not a Telegram reply) still counts as the answer to
+ * the last question. Short, because a plain message is otherwise a new note:
+ * a question left unanswered must not swallow tomorrow's to-do. A reply made
+ * with Telegram's Reply names its question and works for 30 days.
+ */
+export const ANSWER_WINDOW_SECONDS = 60 * 60
+
 /** The last question asked, for a reply that did not use Telegram's reply feature. */
 export async function rememberLastQuestion(env: Env, captureLogId: string) {
-  await env.STATE.put('msg:last', captureLogId, { expirationTtl: 7 * 24 * 60 * 60 })
+  await env.STATE.put('msg:last', captureLogId, { expirationTtl: ANSWER_WINDOW_SECONDS })
   // Which kind of question is newest, so a plain typed message answers it
   // (event questions are in events.ts).
-  await env.STATE.put('ask:last', JSON.stringify({ kind: 'capture' }), { expirationTtl: 7 * 24 * 60 * 60 })
+  await env.STATE.put('ask:last', JSON.stringify({ kind: 'capture' }), { expirationTtl: ANSWER_WINDOW_SECONDS })
 }
 
 export async function lastQuestion(env: Env): Promise<string | null> {

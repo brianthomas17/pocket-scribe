@@ -287,12 +287,13 @@ check('the configs are written from the templates and .env, and only when .env h
     for (const { template } of CONFIGS) copyFileSync(resolve(ROOT, template), join(dir, template))
     const none = writeConfigs({ account_id: 'a' }, { root: dir })
     assert(none.missing.join() === 'KV_ID,D1_ID' && !existsSync(join(dir, 'wrangler.jsonc')), `missing ${none.missing}`)
-    const values = { account_id: 'acct', kv_state: 'kv', d1_id: 'd1', TIMEZONE: 'UTC', APP_URL: 'https://app', ACCESS_TEAM_DOMAIN: 't', ACCESS_AUD: 'aud' }
+    const values = { account_id: 'acct', kv_state: 'kv', d1_id: 'd1', TIMEZONE: 'UTC', APP_URL: 'https://app', ACCESS_TEAM_DOMAIN: 't', ACCESS_AUD: 'aud', PLANNER_MODEL: 'claude-x' }
     const first = writeConfigs(values, { root: dir })
     assert(first.written.join() === 'wrangler.jsonc,wrangler.app.jsonc', `wrote ${first.written}`)
     const main = readFileSync(join(dir, 'wrangler.jsonc'), 'utf8')
     assert(main.startsWith('// Written by') && main.includes('"id": "kv"') && main.includes('"database_id": "d1"'), 'ids not filled in')
     assert(readFileSync(join(dir, 'wrangler.app.jsonc'), 'utf8').includes('"ACCESS_AUD": "aud"'), 'aud not filled in')
+    for (const f of ['wrangler.jsonc', 'wrangler.app.jsonc']) assert(readFileSync(join(dir, f), 'utf8').includes('"PLANNER_MODEL": "claude-x"'), `model not set in ${f}`)
     assert(writeConfigs(values, { root: dir }).written.length === 0, 'a second run rewrote the files')
   } finally {
     rmSync(dir, { recursive: true, force: true })

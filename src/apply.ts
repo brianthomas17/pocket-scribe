@@ -10,7 +10,7 @@
  */
 
 import { store, type StoreTable as LiveTable } from './store'
-import type { Operation, PlannedField, Schema, SchemaTable } from './planner'
+import { localDay, type Operation, type PlannedField, type Schema, type SchemaTable } from './planner'
 
 export interface AppliedOperation {
   op: Operation['op']
@@ -165,7 +165,7 @@ export async function applyOperation(
   const dateField = table.roles?.date
   if (dateField && !(dateField in fields)) {
     const spec = table.fields.find((f) => f.name === dateField)
-    fields[dateField] = spec?.type === 'dateTime' ? ctx.recordedAt : ctx.recordedAt.slice(0, 10)
+    fields[dateField] = spec?.type === 'dateTime' ? ctx.recordedAt : localDay(ctx.recordedAt, env.TIMEZONE || 'UTC')
   }
   if (!Object.keys(fields).length) throw new Error(`create on ${table.name} had no usable fields`)
 

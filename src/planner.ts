@@ -213,6 +213,12 @@ function describeCorrections(corrections: Correction[]): string {
   return `\n\n# Where you have been wrong before\n\nReal corrections this person made to your earlier output, newest last. These are the strongest signal you have about how their vocabulary maps onto their tables — they outrank your own reading of an ambiguous recording.\n\n${examples}`
 }
 
+/**
+ * The model that files every recording, for everyone. To try another on your
+ * own copy, set PLANNER_MODEL in .env and deploy both Workers; blank uses this.
+ */
+export const DEFAULT_PLANNER_MODEL = 'claude-opus-5-5'
+
 export function buildSystemPrompt(
   schema: Schema,
   live: LiveTable[],
@@ -288,7 +294,7 @@ export async function plan(
     .join('\n\n')
 
   const message = await client.messages.create({
-    model: env.PLANNER_MODEL || 'claude-opus-5',
+    model: env.PLANNER_MODEL || DEFAULT_PLANNER_MODEL,
     max_tokens: 8000,
     system: buildSystemPrompt(args.schema, args.live, args.corrections),
     output_config: {

@@ -29,7 +29,7 @@ declare global {
     TELEGRAM_CHAT_ID: string
     /** Shared secret Telegram echoes back on every webhook call. */
     TELEGRAM_WEBHOOK_SECRET: string
-    /** Optional model override for the planner. Defaults to claude-opus-5. */
+    /** Optional model override for the planner. Defaults to DEFAULT_PLANNER_MODEL in planner.ts. */
     PLANNER_MODEL?: string
     /** This Worker's own origin, used to build notification button URLs from cron. */
     WORKER_URL?: string

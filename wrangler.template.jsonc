@@ -58,7 +58,9 @@
     "TIMEZONE": "",
     "DIGEST_HOUR": "9",
     // Linked from the digest.
-    "APP_URL": ""
+    "APP_URL": "",
+    // Filled from .env by `npm run config`; blank uses the default in src/planner.ts.
+    "PLANNER_MODEL": ""
   },
 
   "observability": {

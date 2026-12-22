@@ -354,6 +354,11 @@ npm run deploy      # after editing schema.json or the code (capture Worker)
 npm run deploy:app  # …and the app
 ```
 
+The model that files recordings is `DEFAULT_PLANNER_MODEL` in `src/planner.ts`,
+and updates bring a newer one. To use a different one, set `PLANNER_MODEL` in
+`.env` (e.g. `PLANNER_MODEL=claude-sonnet-5-5`), then `npm run deploy` and
+`npm run deploy:app`. Blank goes back to the default.
+
 ---
 
 ## Troubleshooting

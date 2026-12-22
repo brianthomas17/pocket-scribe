@@ -19,7 +19,8 @@ declare global {
     /** Shown once by Pocket when the webhook is created. */
     POCKET_WEBHOOK_SECRET: string
     /** pk_... from the Pocket app. */
-    POCKET_API_KEY: string
+    /** Optional: without it, only Telegram voice messages are captured. */
+    POCKET_API_KEY?: string
     /** Planner. */
     ANTHROPIC_API_KEY: string
     /** Telegram bot token from @BotFather. */

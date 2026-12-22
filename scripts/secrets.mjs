@@ -19,15 +19,16 @@ const ENV = resolve(ROOT, '.env')
 
 /**
  * Secrets each Worker reads at runtime. Optional ones are skipped quietly when
- * blank: the Pocket webhook is a bonus (polling is the primary path), and
- * WORKER_URL is only used by `npm run telegram:setup`.
+ * blank: a Pocket is optional (voice messages to the bot work without one),
+ * its webhook is a bonus (polling is the primary path), and WORKER_URL is only
+ * used by `npm run telegram:setup`.
  */
 const TARGETS = [
   {
     label: 'capture Worker',
     config: 'wrangler.jsonc',
-    keys: ['POCKET_API_KEY', 'ANTHROPIC_API_KEY', 'TELEGRAM_BOT_TOKEN', 'TELEGRAM_CHAT_ID', 'TELEGRAM_WEBHOOK_SECRET'],
-    optional: ['POCKET_WEBHOOK_SECRET', 'WORKER_URL'],
+    keys: ['ANTHROPIC_API_KEY', 'TELEGRAM_BOT_TOKEN', 'TELEGRAM_CHAT_ID', 'TELEGRAM_WEBHOOK_SECRET'],
+    optional: ['POCKET_API_KEY', 'POCKET_WEBHOOK_SECRET', 'WORKER_URL'],
   },
   // The app files recordings from Review through the planner.
   { label: 'app', config: 'wrangler.app.jsonc', keys: ['ANTHROPIC_API_KEY'], optional: [] },

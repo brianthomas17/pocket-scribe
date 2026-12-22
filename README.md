@@ -1,8 +1,9 @@
 # pocket-scribe
 
-Talk into a [Pocket](https://heypocket.com) recorder, say what kind of thought it
-is, and have it land in the right tracker — then read, fix and add to it in a
-small app on your phone.
+Send a voice message to your own Telegram bot, or talk into a
+[Pocket](https://heypocket.com) recorder, say what kind of thought it is, and
+have it land in the right tracker — then read, fix and add to it in a small app
+on your phone. A Pocket is optional.
 
 ```
 "Dream log. I was back in the house on Oak Street and..."   → Dreams, new entry
@@ -21,7 +22,7 @@ touch your trackers.
 
 | | |
 |---|---|
-| **Capture** | Pocket is polled every 2 minutes; Claude files each recording into the right tracker, merging into today's journal or an existing trip instead of duplicating |
+| **Capture** | Voice messages to the bot, and a Pocket (if you have one) polled every 2 minutes; Claude files each recording into the right tracker, merging into today's journal or an existing trip instead of duplicating |
 | **The app** | Today (with "on this day" from earlier years), every tracker with search, an editor with full history, typed entries, a review queue. Behind a Cloudflare Access login |
 | **To-dos** | Deadlines, a task screen, and a 9am Telegram digest of what's overdue, due today and due tomorrow, with a ✓ button on each |
 | **Telegram** | Asks where an unclear recording belongs (answer with a button or in words); sends the digest and reminders. Send it a voice message or an audio file and it is filed like a Pocket recording |
@@ -115,8 +116,8 @@ hour are left to Pocket, and you're told once, on Telegram, to tap Summarize.
 
 ## Voice messages
 
-For when the Pocket is the wrong microphone (walking in wind, or a better mic
-plugged into your phone), hold the mic button in the bot's chat and talk, or
+With no Pocket, or when it's the wrong microphone (walking in wind, or a better
+mic plugged into your phone), hold the mic button in the bot's chat and talk, or
 send it an audio file up to 20 MB. A caption counts as part of what you said,
 so "journal" typed under a voice note routes it. The bot replies with where it
 went. Short audio is transcribed with Deepgram Nova-3, long audio with Whisper,

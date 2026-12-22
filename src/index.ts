@@ -27,7 +27,7 @@ import { handleEventReply, handleEventTap, isEventTap } from './events'
 import { Budget, COST, POLL_CEILING } from './budget'
 import { shouldTranscribeHere } from './pocket-health'
 import { transcribeHere } from './transcribe'
-import { fileVoiceNote, queueVoiceNote, TELEGRAM_MAX_BYTES, voiceNoteFrom, voiceNotesToSweep, type TelegramMessage } from './voice'
+import { fileVoiceNote, queueVoiceNote, TELEGRAM_MAX_BYTES, typedNoteFrom, voiceNoteFrom, voiceNotesToSweep, type TelegramMessage } from './voice'
 /** Pocket signs `${timestamp}.${rawBody}` with HMAC-SHA256. */
 const SIGNATURE_HEADER = 'x-heypocket-signature'
 const TIMESTAMP_HEADER = 'x-heypocket-timestamp'
@@ -269,8 +269,13 @@ async function handleTelegram(request: Request, env: Env, ctx: ExecutionContext)
       (msg.reply_to_message ? await questionFor(env, msg.reply_to_message.message_id) : null) ??
       (await lastQuestion(env))
 
+    // Not an answer to anything: a typed note, filed like a voice message.
     if (!captureLogId) {
-      await sendPlain(env, 'Nothing is waiting on an answer right now.')
+      const typed = typedNoteFrom(msg)
+      if (typed) {
+        await queueVoiceNote(env, typed)
+        ctx.waitUntil(fileVoiceNote(env, typed, new URL(request.url).origin))
+      }
       return new Response('ok\n')
     }
 

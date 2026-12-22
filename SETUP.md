@@ -13,7 +13,7 @@ a journal.
 |---|---|
 | A capture Worker | files each recording with Claude: voice messages you send the bot, and (if you have one) a Pocket recorder's, polled every 2 minutes |
 | An app | read, type and fix entries; to-dos; a review queue. Behind a login only you pass |
-| A Telegram bot | takes your voice messages, asks when unsure, sends the morning to-do digest and reminders |
+| A Telegram bot | takes your voice messages and typed notes, asks when unsure, sends the morning to-do digest and reminders |
 | A D1 database | every record, in your Cloudflare account |
 
 All of it fits in Cloudflare's free plan. The only running cost is pay-as-you-go

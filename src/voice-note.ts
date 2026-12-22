@@ -14,6 +14,8 @@ export interface VoiceNote {
   bytes: number
   caption: string
   at: string
+  /** A typed note: filed as it is, with nothing to download. */
+  text?: string
 }
 
 interface TelegramAudio {
@@ -47,5 +49,21 @@ export function voiceNoteFrom(msg: TelegramMessage): VoiceNote | null {
     bytes: file.file_size ?? 0,
     caption: (msg.caption ?? '').trim(),
     at: new Date(msg.date * 1000).toISOString(),
+  }
+}
+
+/** A typed message filed as a note, queued and retried like a voice note. */
+export function typedNoteFrom(msg: TelegramMessage & { text?: string }): VoiceNote | null {
+  const text = (msg.text ?? '').trim()
+  if (!text || text.startsWith('/')) return null
+  return {
+    id: `tg-${msg.chat.id}-${msg.message_id}`,
+    fileId: '',
+    mime: 'text/plain',
+    seconds: 0,
+    bytes: 0,
+    caption: '',
+    at: new Date(msg.date * 1000).toISOString(),
+    text,
   }
 }

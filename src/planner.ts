@@ -316,6 +316,9 @@ ${args.transcript}
     ],
   } as Anthropic.MessageCreateParamsNonStreaming)
 
+  // What each filing costs, for `npm run tail` and the Workers logs.
+  console.log(JSON.stringify({ event: 'planner.usage', model: message.model, input: message.usage.input_tokens, output: message.usage.output_tokens }))
+
   if (message.stop_reason === 'refusal') {
     throw new Error('planner refused')
   }

@@ -1,5 +1,6 @@
 /**
- * Voice messages and audio files sent to the bot, filed like Pocket recordings.
+ * Voice messages, audio files and typed notes sent to the bot, filed like
+ * Pocket recordings.
  *
  * For when the Pocket is the wrong microphone: talking while walking, or a
  * better mic recording through the phone. Hold the mic button in Telegram, or
@@ -16,7 +17,7 @@ import { isHandled, markHandled, recordFailure } from './state'
 import { speechToText } from './transcribe'
 import type { VoiceNote } from './voice-note'
 
-export { TELEGRAM_MAX_BYTES, voiceNoteFrom, type TelegramMessage, type VoiceNote } from './voice-note'
+export { TELEGRAM_MAX_BYTES, typedNoteFrom, voiceNoteFrom, type TelegramMessage, type VoiceNote } from './voice-note'
 
 /** The poll leaves a note this long to the attempt made when it arrived. */
 const SWEEP_AFTER_MS = 3 * 60 * 1000
@@ -53,6 +54,11 @@ async function download(env: Env, fileId: string): Promise<ArrayBuffer> {
 /** Transcribe a note and file it. Never throws: a failure is retried by the poll, up to MAX_ATTEMPTS. */
 export async function fileVoiceNote(env: Env, note: VoiceNote, workerUrl: string, context?: PlanContext): Promise<void> {
   if (await isHandled(env, note.id)) return dequeue(env, note.id)
+  if (note.text) {
+    await processCapture(env, { recordingId: note.id, recordedAt: note.at, transcript: note.text }, workerUrl, context)
+    if (await isHandled(env, note.id)) await dequeue(env, note.id)
+    return
+  }
   let transcript: string
   try {
     transcript = await speechToText(env, await download(env, note.fileId), note.mime, note.seconds)

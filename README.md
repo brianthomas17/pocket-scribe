@@ -98,7 +98,9 @@ skipped only on localhost).
 Cloudflare's free plan covers the Workers, D1, KV, R2, Workers AI and Access (up to 50 users).
 Telegram is free. Workers AI's free allowance covers a few hours a day of
 transcribing what Pocket didn't. The only running cost is pay-as-you-go
-Anthropic API usage, one planner call per recording.
+Anthropic API usage, one planner call per recording: about 6¢ each with the
+default model, or less with a cheaper one (see *Day to day* in SETUP.md for
+how they compare).
 
 ### Privacy
 
